@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 12px;
+      margin: 0;
+      background: #f9f9f9;
+    }
+
+    h3 {
+      margin-top: 15px;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #recordBtn {
+      background: #ff4757;
+      color: white;
+    }
+
+    #stopBtn {
+      background: #2f3542;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .cheatsheet {
+      font-size: 11px;
+      color: #666;
+      background: #eccc6833;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      border-left: 3px solid #eccc68;
+    }
+
+    /* Adjusted for Delete Layout */
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: white;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      font-size: 12px;
+    }
+
+    .take-info {
+      cursor: pointer;
+      flex-grow: 1;
+      margin-right: 10px;
+      color: #2f3542;
+    }
+
+    .take-info:hover {
+      color: #ff4757;
+      font-weight: 500;
+    }
+
+    .delete-btn {
+      background: #ff475722;
+      color: #ff4757;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: normal;
+      font-size: 11px;
+    }
+
+    .delete-btn:hover {
+      background: #ff4757;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h3>Live Feed</h3>
+  <video id="livePreview" autoplay muted playsinline></video>
+
+  <div class="controls">
+    <button id="recordBtn">Record</button>
+    <button id="stopBtn" disabled>Stop</button>
+  </div>
+
+  <h3>Review Player</h3>
+  <video id="reviewPlayer" controls></video>
+
+  <div class="cheatsheet">
+    <strong>Review Hotkeys:</strong><br>
+    • Spacebar: Play/Pause<br>
+    • Left / Right Arrow: Jump back/forward 2s<br>
+    • Up / Down Arrow: Speed up / Slow down
+  </div>
+
+  <h3>Previous Takes</h3>
+  <ul id="historyList" class="history-list"></ul>
+
+  <script src="sidepanel.js"></script>
+</body>
+
+</html>

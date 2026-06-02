@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "SpeakPractice Companion",
+  "version": "1.0",
+  "description": "A sidebar webcam recorder to practice pronunciation and quickly review takes.",
+  "permissions": ["sidePanel"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open SpeakPractice"
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
+}
