@@ -6,7 +6,11 @@ const livePreview = document.getElementById('livePreview');
 const reviewPlayer = document.getElementById('reviewPlayer');
 const recordBtn = document.getElementById('recordBtn');
 const stopBtn = document.getElementById('stopBtn');
+const mirrorBtn = document.getElementById('mirrorBtn');
 const historyList = document.getElementById('historyList');
+
+// Current mirror state (false = normal, true = flipped horizontally)
+let isMirrored = true;
 
 // --- 1. INDEXEDDB STORAGE ENGINE ---
 const DB_NAME = 'SpeakPracticeDB';
@@ -81,15 +85,36 @@ async function initHistory() {
 }
 initHistory();
 
+// Initialize mirror button state
+if (mirrorBtn) {
+  mirrorBtn.addEventListener('click', () => {
+    isMirrored = !isMirrored;
+    updateMirrorUI();
+  });
+}
+
+function updateMirrorUI() {
+  // Only mirror the live monitoring preview. Recorded playback should remain
+  // in its original orientation so that saved videos are not visually flipped.
+  if (isMirrored) {
+    livePreview.classList.add('mirrored');
+    if (mirrorBtn) mirrorBtn.textContent = 'Mirror: On';
+  } else {
+    livePreview.classList.remove('mirrored');
+    if (mirrorBtn) mirrorBtn.textContent = 'Mirror: Off';
+  }
+}
+
+// Ensure UI reflects default mirror state on load
+updateMirrorUI();
+// Auto-start camera when the sidepanel loads so preview is immediate
+startCamera();
+
 // --- 3. RECORDING OPERATIONS ---
 recordBtn.addEventListener('click', async () => {
   recordedChunks = [];
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: true,
-      audio: true,
-    });
-    livePreview.srcObject = stream;
+    if (!stream) await startCamera();
 
     mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
     mediaRecorder.ondataavailable = (e) => {
@@ -108,6 +133,8 @@ recordBtn.addEventListener('click', async () => {
 
       // Create a temporary layout URL to trigger immediate playback preview
       const videoUrl = URL.createObjectURL(blob);
+      // Ensure playback preview is not mirrored
+      reviewPlayer.classList.remove('mirrored');
       reviewPlayer.src = videoUrl;
       reviewPlayer.play();
 
@@ -123,9 +150,28 @@ recordBtn.addEventListener('click', async () => {
   }
 });
 
+// Start camera and set up live preview without recording
+async function startCamera() {
+  if (stream) return;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: true,
+    });
+    livePreview.srcObject = stream;
+    // Apply mirror state to preview
+    if (isMirrored) livePreview.classList.add('mirrored');
+    else livePreview.classList.remove('mirrored');
+  } catch (err) {
+    console.warn('Camera/microphone access not granted or unavailable', err);
+  }
+}
+
 stopBtn.addEventListener('click', () => {
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-  if (stream) stream.getTracks().forEach((track) => track.stop());
+  // Stop only the recording; keep camera stream active so user can record again
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
   recordBtn.disabled = false;
   stopBtn.disabled = true;
 });
@@ -146,6 +192,8 @@ function renderTakeRow(id, blob, timestamp) {
       URL.revokeObjectURL(reviewPlayer.src); // Free old temporary space cleanly
     }
     const currentUrl = URL.createObjectURL(blob);
+    // Ensure playback preview is not mirrored
+    reviewPlayer.classList.remove('mirrored');
     reviewPlayer.src = currentUrl;
     reviewPlayer.play();
   });

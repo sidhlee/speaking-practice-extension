@@ -24,6 +24,11 @@
       margin-bottom: 10px;
     }
 
+    /* Mirror class for horizontal flip */
+    .mirrored {
+      transform: scaleX(-1);
+    }
+
     .controls {
       display: flex;
       gap: 8px;
@@ -121,6 +126,7 @@
   <div class="controls">
     <button id="recordBtn">Record</button>
     <button id="stopBtn" disabled>Stop</button>
+    <button id="mirrorBtn">Mirror: Off</button>
   </div>
 
   <h3>Review Player</h3>
